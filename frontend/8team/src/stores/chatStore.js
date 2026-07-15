@@ -12,7 +12,7 @@ export const useChatStore = defineStore('chat', {
       } catch {
         const keywords = question.toLowerCase()
         const category = keywords.includes('맛집') || keywords.includes('음식') ? '음식점' : keywords.includes('숙소') || keywords.includes('호텔') ? '숙박' : keywords.includes('축제') ? '축제·행사' : '관광지'
-        const picks = places.filter((p) => p.category === category && p.firstimage).slice(0, 3)
+        const picks = places.filter((p) => p.content_type_name === category && p.image_url).slice(0, 3)
         this.messages.push({ role: 'assistant', text: picks.length ? `${category} 추천이에요: ${picks.map((p) => p.title).join(', ')}. 백엔드 연결 전에는 실제 관광 데이터 기반 간단 추천으로 동작합니다.` : '원하는 지역, 일정과 취향을 조금 더 자세히 알려주세요.' })
       } finally { this.loading = false }
     },
