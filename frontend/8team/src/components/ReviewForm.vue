@@ -101,5 +101,5 @@ textarea {
 .review-form-card > button:hover {
   background: #174f39;
 }
-.field label strong{color:#b16d16}.star-rating{display:flex;gap:5px}.star{width:auto;border:0;background:transparent;padding:0;color:#d7ddd9;font-size:2.2rem;line-height:1;cursor:pointer;transition:color .15s,transform .15s;text-shadow:0 1px 0 rgba(0,0,0,.05)}.star:hover,.star:focus-visible{transform:scale(1.12);outline:none}.star.filled{color:#f2b84b}
+.field label strong{color:#b16d16}.star-rating{display:flex;gap:2px}.star{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:transparent;padding:0;color:#d7ddd9;font-size:2.15rem;line-height:1;cursor:pointer;transition:color .15s,transform .15s,background .15s;text-shadow:0 1px 0 rgba(0,0,0,.05)}.star:hover,.star:focus-visible{background:#fff7df;transform:scale(1.08);outline:none}.star.filled{color:#f2b84b}
 </style>
