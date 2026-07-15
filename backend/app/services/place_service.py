@@ -1,17 +1,14 @@
 import math
 
-from app.repositories.json_place_repository import (
+from app.repositories.database_place_repository import (
     CONTENT_TYPE_MAP,
-    JsonPlaceRepository,
 )
+from app.schemas.place import PlaceSort
 from app.schemas.place import PlaceSort
 
 
 class PlaceService:
-    def __init__(
-        self,
-        repository: JsonPlaceRepository,
-    ):
+    def __init__(self, repository):
         self.repository = repository
 
     def get_places(

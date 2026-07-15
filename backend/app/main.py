@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import places
 
+import sqlite3
+from database.connection import get_db
 
 app = FastAPI(
     title="광주·전라권 지역정보 API",
@@ -41,4 +43,18 @@ def root():
 def health_check():
     return {
         "status": "ok",
+    }
+
+@app.get("/health/db")
+def database_health_check(
+    db: sqlite3.Connection = Depends(get_db),
+):
+    row = db.execute(
+        "SELECT COUNT(*) AS count FROM Tour_Index"
+    ).fetchone()
+
+    return {
+        "status": "ok",
+        "database": "tourpjt.db",
+        "tour_count": row["count"],
     }
