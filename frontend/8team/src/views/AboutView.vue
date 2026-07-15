@@ -1,15 +1,2 @@
-<template>
-  <div class="about">
-    <h1>This is an about page</h1>
-  </div>
-</template>
-
-<style>
-@media (min-width: 1024px) {
-  .about {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-  }
-}
-</style>
+<template><section class="about"><p>ABOUT LOCALHUB</p><h1>지역의 매력을 발견하고<br>여행의 경험을 연결합니다.</h1><div><article><b>1,393</b><span>광주·전라 관광 데이터</span></article><article><b>8</b><span>여행 카테고리</span></article><article><b>100%</b><span>익명 여행 커뮤니티</span></article></div></section></template>
+<style scoped>.about{padding:80px 5%;min-height:70vh}.about>p{color:#28805d;font-weight:800;letter-spacing:.2em;font-size:.72rem}.about h1{font:700 clamp(2.5rem,6vw,5rem)/1.15 Georgia,'Noto Serif KR',serif}.about>div{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:70px}.about article{padding:30px;background:#edf4ef;border-radius:22px}.about b,.about span{display:block}.about b{font:700 2.5rem Georgia;color:#1c6548}.about span{margin-top:8px;color:#6b7971}@media(max-width:600px){.about>div{grid-template-columns:1fr}}</style>
