@@ -12,6 +12,7 @@ __pycache__/
 *.db
 *.sqlite
 *.sqlite3
+!database/tourpjt.db
 
 # 환경변수 파일
 .env
