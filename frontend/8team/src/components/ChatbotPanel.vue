@@ -88,5 +88,7 @@ const send = () => {
   padding: 0 1.25rem;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
+  min-width: 70px;
 }
 </style>
