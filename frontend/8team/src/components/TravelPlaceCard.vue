@@ -3,19 +3,19 @@ import { computed, ref, watch } from 'vue'
 const props = defineProps({ place: Object, selected: Boolean, rating: { type: Number, default: 0 }, reviewCount: { type: Number, default: 0 } })
 defineEmits(['select'])
 const failed = ref(false)
-const imageUrl = computed(() => props.place.firstimage?.replace('http://', 'https://'))
+const imageUrl = computed(() => (props.place.thumbnail_url || props.place.image_url)?.replace('http://', 'https://'))
 watch(imageUrl, () => { failed.value = false })
 const showImage = computed(() => imageUrl.value && !failed.value)
-const location = computed(() => (props.place.addr1 || '').replace('전남광주통합특별시 ', '').split(' ').slice(0, 2).join(' ') || '광주·전라')
+const location = computed(() => (props.place.address || '').replace('전남광주통합특별시 ', '').split(' ').slice(0, 2).join(' ') || '광주·전라')
 </script>
 <template>
   <article class="place-card" :class="{ selected }" tabindex="0" @click="$emit('select')" @keyup.enter="$emit('select')">
     <div class="place-image">
       <img v-if="showImage" :src="imageUrl" :alt="place.title" @error="failed = true" />
       <div v-else class="fallback" aria-hidden="true"><span class="fallback-mark">L</span><span>LOCAL DISCOVERY</span></div>
-      <span class="category-badge">{{ place.category }}</span><span v-if="selected" class="selected-badge">선택됨</span>
+      <span class="category-badge">{{ place.content_type_name }}</span><span v-if="selected" class="selected-badge">선택됨</span>
     </div>
-    <div class="place-info"><p class="location">{{ location }}</p><h3>{{ place.title }}</h3><div class="review-summary"><span class="rating-star">★</span><b>{{ reviewCount ? rating.toFixed(1) : '0.0' }}</b><span>리뷰 {{ reviewCount }}개</span></div><p class="address">{{ place.addr1 || '주소 정보가 없습니다.' }}</p><div class="card-foot"><span>리뷰 보기</span><span>→</span></div></div>
+    <div class="place-info"><p class="location">{{ location }}</p><h3>{{ place.title }}</h3><div class="review-summary"><span class="rating-star">★</span><b>{{ reviewCount ? rating.toFixed(1) : '0.0' }}</b><span>리뷰 {{ reviewCount }}개</span></div><p class="address">{{ place.address || '주소 정보가 없습니다.' }}</p><div class="card-foot"><span>리뷰 보기</span><span>→</span></div></div>
   </article>
 </template>
 <style scoped>

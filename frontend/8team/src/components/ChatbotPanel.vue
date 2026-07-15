@@ -54,6 +54,8 @@ const send = () => {
   margin-bottom: 1rem;
   max-height: 360px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 .chat-row {
   padding: 0.95rem 1rem;

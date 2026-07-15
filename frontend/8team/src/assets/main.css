@@ -1,2 +1,3 @@
 @import './base.css';
+body.modal-scroll-locked{overflow:hidden;overscroll-behavior:none}
 body{background:#fbfcfa}#app{width:min(1240px,calc(100% - 40px));margin:auto}.review-form-card,.review-list-card,.board-form-card,.board-list-card{box-shadow:0 12px 45px rgba(31,61,47,.05)!important;border-color:#e3e9e5!important}.chatbot-panel-card{background:#fff!important;color:#17251e!important}.attribution-footer a{color:#246d50}@media(max-width:560px){#app{width:min(100% - 24px,1240px)}}

@@ -3,8 +3,8 @@ from pathlib import Path
 from typing import Generator
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "database" / "tourpjt.db"
+DATABASE_DIR = Path(__file__).resolve().parent
+DB_PATH = DATABASE_DIR / "tourpjt.db"
 
 
 def get_connection() -> sqlite3.Connection:
