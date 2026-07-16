@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { getContentTypes, getPlaceDetail, getPlaces } from '@/api/places'
+import { createReview, deleteReview, getReviews, toggleReviewLike, updateReview } from '@/api/reviews'
 
 const PAGE_SIZE = 100
 
@@ -15,24 +16,12 @@ const DEFAULT_CATEGORIES = [
   '축제·행사',
 ]
 
-const savedReviews = () => {
-  try {
-    return JSON.parse(localStorage.getItem('localhub-reviews')) || []
-  } catch {
-    return []
-  }
-}
-
 const savedLikedReviewIds = () => {
   try {
     return JSON.parse(localStorage.getItem('localhub-liked-review-ids')) || []
   } catch {
     return []
   }
-}
-
-const saveLikedReviewIds = (ids) => {
-  localStorage.setItem('localhub-liked-review-ids', JSON.stringify(ids))
 }
 
 const normalizeBackendPlace = (item) => {
@@ -65,7 +54,8 @@ export const useTravelStore = defineStore('travel', {
     searchQuery: '',
     sortBy: 'name',
     places: [],
-    reviews: savedReviews(),
+    reviews: [],
+    reviewStats: {},
     likedReviewIds: savedLikedReviewIds(),
     selectedPlaceId: null,
     placeDetails: {},
@@ -77,16 +67,7 @@ export const useTravelStore = defineStore('travel', {
   }),
   getters: {
     statsByPlace(state) {
-      const stats = {}
-      state.reviews.forEach(({ placeId, rating }) => {
-        if (!stats[placeId]) stats[placeId] = { total: 0, count: 0, average: 0 }
-        stats[placeId].total += Number(rating)
-        stats[placeId].count += 1
-      })
-      Object.values(stats).forEach((item) => {
-        item.average = item.count ? item.total / item.count : 0
-      })
-      return stats
+      return state.reviewStats
     },
     filteredPlaces(state) {
       const query = state.searchQuery.trim().toLowerCase()
@@ -193,12 +174,15 @@ export const useTravelStore = defineStore('travel', {
     async selectPlace(id) {
       const contentId = String(id)
       this.selectedPlaceId = contentId
-      if (this.placeDetails[contentId]) return
       this.detailLoading = true
       this.detailError = ''
       try {
-        const detail = normalizeBackendPlace(await getPlaceDetail(contentId))
-        this.placeDetails = { ...this.placeDetails, [contentId]: detail }
+        const [detail, reviewData] = await Promise.all([
+          this.placeDetails[contentId] || getPlaceDetail(contentId),
+          getReviews(contentId),
+        ])
+        this.placeDetails = { ...this.placeDetails, [contentId]: normalizeBackendPlace(detail) }
+        this.applyReviewData(contentId, reviewData)
       } catch (error) {
         console.error('travelStore.selectPlace error:', error)
         this.detailError = '장소 상세 정보를 불러오지 못했습니다.'
@@ -207,52 +191,43 @@ export const useTravelStore = defineStore('travel', {
       }
     },
 
-    saveReviews() {
-      localStorage.setItem('localhub-reviews', JSON.stringify(this.reviews))
+    normalizeReview(item) {
+      return { id: item.id, placeId: String(item.place_id), rating: Number(item.rating),
+        comment: item.content, author: item.nickname || '익명 여행자',
+        createdAt: new Date(item.created_at).toLocaleDateString('ko-KR'),
+        updatedAt: item.updated_at ? new Date(item.updated_at).toLocaleDateString('ko-KR') : '',
+        likes: Number(item.like_count || 0), liked: Boolean(item.liked) }
     },
 
-    updateReview(id, { rating, comment, password }) {
-      const review = this.reviews.find((r) => r.id === id)
-      if (!review) return false
-      if (review.password !== password) { window.alert('비밀번호가 일치하지 않습니다.'); return false }
-      review.rating = Number(rating); review.comment = comment; review.updatedAt = new Date().toLocaleDateString('ko-KR')
-      this.saveReviews(); return true
+    applyReviewData(placeId, data) {
+      this.reviews = data.items.map((item) => this.normalizeReview(item))
+      this.reviewStats = { ...this.reviewStats, [placeId]: { average: data.average_rating, count: data.review_count } }
+      this.likedReviewIds = this.reviews.filter((review) => review.liked).map((review) => review.id)
     },
 
-    toggleReviewLike(reviewId) {
-      const review = this.reviews.find((r) => r.id === reviewId)
-      if (!review) return
-      review.likes = Number(review.likes || 0)
-      if (this.likedReviewIds.includes(reviewId)) {
-        this.likedReviewIds = this.likedReviewIds.filter((id) => id !== reviewId)
-        review.likes = Math.max(0, review.likes - 1)
-      } else {
-        this.likedReviewIds = [...this.likedReviewIds, reviewId]
-        review.likes += 1
-      }
-      saveLikedReviewIds(this.likedReviewIds); this.saveReviews()
+    async refreshReviews() {
+      this.applyReviewData(this.selectedPlaceId, await getReviews(this.selectedPlaceId))
     },
 
-    submitReview({ rating, comment, password }) {
+    async updateReview(id, { rating, comment, password }) {
+      try { await updateReview(this.selectedPlaceId, id, { rating, content: comment, password }); await this.refreshReviews(); return true }
+      catch (error) { window.alert(error.message); return false }
+    },
+
+    async toggleReviewLike(reviewId) {
+      try { await toggleReviewLike(this.selectedPlaceId, reviewId); await this.refreshReviews() }
+      catch (error) { window.alert(error.message) }
+    },
+
+    async submitReview({ rating, comment, password }) {
       if (!this.selectedPlace) return
-      this.reviews.unshift({
-        id: Date.now(),
-        placeId: this.selectedPlaceId,
-        placeName: this.selectedPlace.title,
-        rating: Number(rating),
-        comment,
-        password,
-        author: '익명 여행자',
-        createdAt: new Date().toLocaleDateString('ko-KR'),
-        likes: 0,
-      })
-      this.saveReviews()
+      try { await createReview(this.selectedPlaceId, { nickname: '익명 여행자', rating: Number(rating), content: comment, password }); await this.refreshReviews() }
+      catch (error) { window.alert(error.message) }
     },
 
-    deleteReview(id, password) {
-      const review = this.reviews.find((item) => item.id === id)
-      if (!review || review.password !== password) { window.alert('비밀번호가 일치하지 않습니다.'); return false }
-      this.reviews = this.reviews.filter((item) => item.id !== id); this.saveReviews(); return true
+    async deleteReview(id, password) {
+      try { await deleteReview(this.selectedPlaceId, id, password); await this.refreshReviews(); return true }
+      catch (error) { window.alert(error.message); return false }
     },
   },
 })

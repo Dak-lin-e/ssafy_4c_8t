@@ -28,8 +28,8 @@ const handleKey = (event) => { if (event.key === 'Escape') { closeReviews(); pla
 onMounted(() => { travel.loadPlaces(); window.addEventListener('keydown', handleKey) })
 onUnmounted(() => { window.removeEventListener('keydown', handleKey); unlockBodyScroll() })
 const ask = (question) => chat.ask(question)
-const updateReview = (payload) => payload.onComplete(travel.updateReview(payload.id, payload))
-const deleteReview = (payload) => payload.onComplete(travel.deleteReview(payload.id, payload.password))
+const updateReview = async (payload) => payload.onComplete(await travel.updateReview(payload.id, payload))
+const deleteReview = async (payload) => payload.onComplete(await travel.deleteReview(payload.id, payload.password))
 </script>
 
 <template>

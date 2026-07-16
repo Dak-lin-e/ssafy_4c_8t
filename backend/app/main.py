@@ -1,7 +1,7 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import chat, places
+from app.routers import places, reviews, chat
 
 import sqlite3
 from database.connection import get_db
@@ -30,6 +30,7 @@ app.add_middleware(
 
 app.include_router(places.router)
 app.include_router(chat.router)
+app.include_router(reviews.router)
 
 
 @app.get("/")
