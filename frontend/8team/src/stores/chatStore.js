@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || 'https://ssafy-4c-8t.onrender.com'
+).replace(/\/$/, '')
 const REQUEST_TIMEOUT_MS = 25_000
 const createSessionId = () => crypto.randomUUID()
 const savedSessionId = () => {
