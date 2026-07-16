@@ -4,7 +4,7 @@ import { RouterView } from 'vue-router'
 
 <template>
   <header class="app-header">
-    <div class="brand"><span class="brand-mark">L</span><span>LocalHub<small>광주·전라 여행의 시작</small></span></div>
+    <div class="brand"><span class="brand-mark">^o^</span><span>광주, 전라 좋네!<small>광주·전라 여행의 시작</small></span></div>
   </header>
   <main><RouterView /></main>
 </template>
