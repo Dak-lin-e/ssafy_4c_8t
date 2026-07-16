@@ -150,6 +150,18 @@ class DatabasePlaceRepository:
     ):
         self.connection = connection
 
+    def _with_review_stats(self, place: dict[str, Any]) -> dict[str, Any]:
+        """Attach persisted review summary to list and detail responses."""
+        row = self.connection.execute(
+            """SELECT COUNT(*) AS review_count, COALESCE(AVG(rating), 0) AS average_rating
+               FROM Review
+               WHERE content_id = ? OR (content_id IS NULL AND tour_title = ?)""",
+            (place["content_id"], place["title"]),
+        ).fetchone()
+        place["review_count"] = int(row["review_count"])
+        place["average_rating"] = round(float(row["average_rating"]), 1)
+        return place
+
     def find_all(
         self,
     ) -> list[dict[str, Any]]:
@@ -163,7 +175,7 @@ class DatabasePlaceRepository:
             ).fetchall()
 
             places.extend(
-                row_to_place(row)
+                self._with_review_stats(row_to_place(row))
                 for row in rows
             )
 
@@ -187,7 +199,7 @@ class DatabasePlaceRepository:
             ).fetchone()
 
             if row is not None:
-                return row_to_place(row)
+                return self._with_review_stats(row_to_place(row))
 
         return None
 

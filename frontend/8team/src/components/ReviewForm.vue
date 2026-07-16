@@ -11,6 +11,7 @@ const form = reactive({
   comment: '',
   password: '',
 })
+const validation = reactive({ message: '' })
 const hoveredRating = reactive({ value: 0 })
 
 watch(
@@ -19,11 +20,24 @@ watch(
     form.rating = 0
     form.comment = ''
     form.password = ''
+    validation.message = ''
   }
 )
 
 const submit = () => {
-  if (!form.rating || !form.comment.trim() || !form.password.trim()) return
+  validation.message = ''
+  if (!form.rating) {
+    validation.message = '별점을 선택해 주세요.'
+    return
+  }
+  if (!form.comment.trim()) {
+    validation.message = '리뷰 내용을 입력해 주세요.'
+    return
+  }
+  if (form.password.trim().length < 4) {
+    validation.message = '비밀번호는 4자 이상 입력해 주세요.'
+    return
+  }
   emit('submit-review', {
     rating: form.rating,
     comment: form.comment.trim(),
@@ -51,12 +65,14 @@ const submit = () => {
       <textarea
         v-model="form.comment"
         rows="5"
+        maxlength="2000"
         placeholder="여행 후기를 자유롭게 작성해 주세요."
       />
     </div>
     <div class="field"><label>비밀번호</label><input v-model="form.password" type="password" placeholder="삭제할 때 필요해요" /></div>
 
     <button type="button" @click="submit">리뷰 등록</button>
+    <p v-if="validation.message" class="validation-message" role="alert">{{ validation.message }}</p>
   </section>
 </template>
 
@@ -102,4 +118,5 @@ textarea {
   background: #174f39;
 }
 .field label strong{color:#b16d16}.star-rating{display:flex;gap:2px}.star{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:transparent;padding:0;color:#d7ddd9;font-size:2.15rem;line-height:1;cursor:pointer;transition:color .15s,transform .15s,background .15s;text-shadow:0 1px 0 rgba(0,0,0,.05)}.star:hover,.star:focus-visible{background:#fff7df;transform:scale(1.08);outline:none}.star.filled{color:#f2b84b}
+.validation-message{margin:-.25rem 0 1rem;color:#b33f32;font-size:.85rem}
 </style>

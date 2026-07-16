@@ -54,16 +54,18 @@ class ReviewDelete(BaseModel):
 
 class ReviewResponse(ORMBaseModel):
     id: int
-    place_id: int
+    place_id: str
     nickname: str
     content: str
     rating: int
     created_at: datetime
     updated_at: datetime | None = None
+    like_count: int = 0
+    liked: bool = False
 
 
 class ReviewListResponse(BaseModel):
-    place_id: int
+    place_id: str
     average_rating: float
     review_count: int
     items: list[ReviewResponse]
