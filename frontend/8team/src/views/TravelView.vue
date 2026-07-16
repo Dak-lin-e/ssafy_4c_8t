@@ -27,7 +27,7 @@ watch(reviewOpen, (isOpen) => {
 const handleKey = (event) => { if (event.key === 'Escape') { closeReviews(); plannerOpen.value = false } }
 onMounted(() => { travel.loadPlaces(); window.addEventListener('keydown', handleKey) })
 onUnmounted(() => { window.removeEventListener('keydown', handleKey); unlockBodyScroll() })
-const ask = (question) => chat.ask(question, travel.places)
+const ask = (question) => chat.ask(question)
 const updateReview = (payload) => payload.onComplete(travel.updateReview(payload.id, payload))
 const deleteReview = (payload) => payload.onComplete(travel.deleteReview(payload.id, payload.password))
 </script>
@@ -52,7 +52,7 @@ const deleteReview = (payload) => payload.onComplete(travel.deleteReview(payload
 
   <Teleport to="body"><div v-if="reviewOpen && selected" class="review-overlay" @click.self="closeReviews"><section class="review-modal" role="dialog" aria-modal="true" :aria-label="`${selected.title} 리뷰`"><button class="modal-close" aria-label="닫기" @click="closeReviews">×</button><header><span>{{ selected.content_type_name }}</span><h2>{{ selected.title }}</h2><p>{{ selected.address || [selected.address1, selected.address2].filter(Boolean).join(' ') }}</p><p v-if="travel.detailLoading" class="detail-state">상세 정보를 불러오는 중…</p><p v-else-if="travel.detailError" class="detail-state error">{{ travel.detailError }}</p><p v-else-if="selected.telephone" class="detail-state">{{ selected.telephone }}</p></header><div class="review-content"><ReviewList :reviews="travel.currentReviews" :liked-review-ids="travel.likedReviewIds" @delete-review="deleteReview" @update-review="updateReview" @toggle-like="travel.toggleReviewLike" /><ReviewForm :place="selected" @submit-review="travel.submitReview" /></div></section></div></Teleport>
   <button v-if="!plannerOpen" class="planner-fab" @click="plannerOpen=true"><span>✦</span><b>AI 여행 플래너</b></button>
-  <aside v-else class="floating-planner"><header><div><span>✦ AI TRAVEL PLANNER</span><h2>여행을 함께 계획해요</h2></div><button aria-label="AI 플래너 접기" @click="plannerOpen=false">×</button></header><ChatbotPanel :messages="chat.messages" :loading="chat.loading" @ask="ask" /></aside>
+  <aside v-else class="floating-planner"><header><div><span>✦ AI TRAVEL PLANNER</span><h2>여행을 함께 계획해요</h2></div><button aria-label="AI 플래너 접기" @click="plannerOpen=false">×</button></header><ChatbotPanel :messages="chat.messages" :loading="chat.loading" :error="chat.error" @ask="ask" @clear="chat.clearMessages" /></aside>
   <AttributionFooter />
 </template>
 
